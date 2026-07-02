@@ -1,0 +1,36 @@
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+require("dotenv/config");
+const express_1 = __importDefault(require("express"));
+const clientes_1 = __importDefault(require("./routes/clientes"));
+const profissionais_1 = __importDefault(require("./routes/profissionais"));
+const servicos_1 = __importDefault(require("./routes/servicos"));
+const agendamentos_1 = __importDefault(require("./routes/agendamentos"));
+const pagamentos_1 = __importDefault(require("./routes/pagamentos"));
+const email_1 = __importDefault(require("./routes/email"));
+const auth_1 = __importDefault(require("./routes/auth"));
+const logs_1 = __importDefault(require("./routes/logs"));
+const backup_1 = __importDefault(require("./routes/backup"));
+const checkout_1 = __importDefault(require("./routes/checkout"));
+const webhook_1 = __importDefault(require("./routes/webhook"));
+const app = (0, express_1.default)();
+const port = 3001;
+app.use("/webhook", webhook_1.default);
+app.use(express_1.default.json());
+app.use('/clientes', clientes_1.default);
+app.use('/profissionais', profissionais_1.default);
+app.use('/servicos', servicos_1.default);
+app.use('/agendamentos', agendamentos_1.default);
+app.use('/pagamentos', pagamentos_1.default);
+app.use('/email', email_1.default);
+app.use('/auth', auth_1.default);
+app.use('/logs', logs_1.default);
+app.use('/backup', backup_1.default);
+app.use("/checkout", checkout_1.default);
+app.get('/', (req, res) => {
+    res.send('💈 API da Barbearia - Trabalho ADS 2025');
+});
+app.listen(port, () => console.log(`Servidor rodando na porta ${port}`));

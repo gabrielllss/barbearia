@@ -1,0 +1,114 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Cliente {
+  id           Int            @id @default(autoincrement())
+  nome         String         @db.VarChar(60)
+  email        String         @db.VarChar(100)
+  telefone     String         @db.VarChar(20)
+  agendamentos Agendamento[]
+  deleted      Boolean        @default(false)
+  deletedAt    DateTime?
+  @@map("clientes")
+}
+
+model Profissional {
+  id             Int            @id @default(autoincrement())
+  nome           String         @db.VarChar(60)
+  especialidade  String?        @db.VarChar(50)
+  agendamentos   Agendamento[]
+  deleted        Boolean        @default(false)
+  deletedAt      DateTime?
+  @@map("profissionais")
+}
+
+model Servico {
+  id           Int           @id @default(autoincrement())
+  nome         String        @db.VarChar(60)
+  preco        Decimal       @db.Decimal(9,2)
+  agendamentos Agendamento[]
+  deleted      Boolean       @default(false)
+  deletedAt    DateTime?
+  @@map("servicos")
+}
+
+model Agendamento {
+  id             Int           @id @default(autoincrement())
+  clienteId      Int
+  profissionalId Int
+  servicoId      Int
+  dataHora       DateTime
+  status         String        @default("PENDENTE")
+  cliente        Cliente       @relation(fields: [clienteId], references: [id])
+  profissional   Profissional  @relation(fields: [profissionalId], references: [id])
+  servico        Servico       @relation(fields: [servicoId], references: [id])
+  pagamento      Pagamento?
+  deleted        Boolean       @default(false)
+  deletedAt      DateTime?
+  @@map("agendamentos")
+}
+
+model Pagamento {
+  id               Int             @id @default(autoincrement())
+
+  agendamentoId    Int             @unique
+
+  valor            Decimal         @db.Decimal(9,2)
+
+  formaPagamento   FormaPagamento
+
+  status           String          @default("PENDENTE")
+
+  stripeSessionId  String?         @db.VarChar(255)
+
+  stripePaymentId  String?         @db.VarChar(255)
+
+  agendamento      Agendamento     @relation(fields: [agendamentoId], references: [id])
+
+  deleted          Boolean         @default(false)
+
+  deletedAt        DateTime?
+
+  @@map("pagamentos")
+}
+enum FormaPagamento {
+  PIX
+  CARTAO
+  DINHEIRO
+}
+
+model Usuario {
+  id            Int      @id @default(autoincrement())
+  nome          String   @db.VarChar(60)
+  email         String   @unique @db.VarChar(100)
+  senha         String
+  role          Int      @default(1) // 1=user,2=manager,3=admin
+  status        String   @default("INATIVO")
+  randomCode    String?  // usado para ativação/recuperação se necessário
+  lastLogin     DateTime?
+  failedAttempts Int     @default(0)
+  blockedUntil  DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  deleted       Boolean  @default(false)
+  deletedAt     DateTime?
+  logs          Log[]
+  @@map("usuarios")
+}
+
+model Log {
+  id        Int      @id @default(autoincrement())
+  usuario   Usuario? @relation(fields: [usuarioId], references: [id])
+  usuarioId Int?
+  acao      String   @db.VarChar(100)
+  detalhe   String?  @db.Text
+  ip        String?  @db.VarChar(50)
+  createdAt DateTime @default(now())
+  @@map("logs")
+}
